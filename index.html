@@ -2,9 +2,15 @@
 <html lang="el"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d5eaf">
+<meta name="description" content="Παιχνίδι προετοιμασίας για τις εξετάσεις επιλογής προϊσταμένων Δημόσιας Διοίκησης και ΟΤΑ">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ακαδημία">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%230d5eaf%27/%3E%3Cpath d=%27M5 13L16 6l11 7z%27 fill=%27%23fff%27/%3E%3Crect x=%277%27 y=%2714%27 width=%2718%27 height=%2712%27 fill=%27%23fff%27/%3E%3Crect x=%2714%27 y=%2720%27 width=%274%27 height=%276%27 fill=%27%23b07400%27/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>window.PWA_MODE=true;</script>
 <style>html,body{margin:0}</style>
 <title>Ακαδημία Προϊσταμένων</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -112,6 +118,7 @@ button{touch-action:manipulation}
 .tabbar button[aria-current=true] svg{stroke-width:2.4}
 @media(min-width:900px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:12px;border:1px solid var(--line);border-radius:18px;padding-bottom:4px;box-shadow:0 4px 18px rgba(0,0,0,.08)}}
 .stackbtn{display:grid;gap:10px;margin-top:16px}
+.inst{margin-top:16px;border-color:var(--blue);background:var(--blue2)}
 .b.wide{width:100%;margin-top:14px}
 .backb{margin-bottom:12px}
 .accs{display:grid;gap:10px;margin-top:12px}
@@ -312,7 +319,14 @@ return `<h1>Ανέβα στο δημαρχείο</h1><p class="lead">Κάθε ό
 <div class="home">${building()}<div class="panel"><h3>Όροφοι</h3><div class="levels">${LEVELS.map(L=>{const d=S.done[L.k];return `<button class="lv" data-l="${L.k}" aria-disabled="${!L.open}"><span class="l">${L.k}</span><span><b>${L.n}</b>${L.open?`<div class="bar"><i style="width:${d?Math.min(100,d):0}%"></i></div>`:''}</span><span class="w">${L.open?(d?d+'%':'Άνοιξε'):'Σύντομα'}</span></button>`}).join('')}</div>
 <div style="margin-top:16px"><h3>Αδύναμα σημεία</h3>${w.length?`<ul>${w.slice(0,3).map(x=>`<li>${esc(topicName(x.k))}: ${Math.round(x.p*100)}% σωστά</li>`).join('')}</ul>`:'<p class="small">Θα εμφανιστούν μετά το πρώτο τεστ.</p>'}
 ${last.length?`<p class="small">Τελευταία τεστ: ${last.map(h=>`${h.c}/${h.n}`).join(' · ')}</p>`:''}</div>
-<div class="stackbtn"><button class="b" data-go="quiz">Γρήγορο τεστ 10 ερωτήσεων</button><button class="b ghost" data-go="info">Τι ισχύει για τις εξετάσεις</button></div></div></div>`}
+<div class="stackbtn"><button class="b" data-go="quiz">Γρήγορο τεστ 10 ερωτήσεων</button><button class="b ghost" data-go="info">Τι ισχύει για τις εξετάσεις</button></div></div></div>${installCard()}`}
+function installCard(){if(!window.PWA_MODE||isStandalone())return '';
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+return `<div class="panel inst"><h3>Βάλε την Ακαδημία στο κινητό σου</h3>${deferredPrompt?`<p>Εγκατέστησέ την σαν εφαρμογή. Ανοίγει από την αρχική οθόνη και δουλεύει και χωρίς ίντερνετ.</p><button class="b wide" id="install">Εγκατάσταση εφαρμογής</button>`:ios?`<p>Στο Safari πάτα <b>Κοινοποίηση</b> (το τετράγωνο με το βέλος) και μετά <b>Προσθήκη στην οθόνη Αφετηρίας</b>. Η εφαρμογή θα ανοίγει από την αρχική οθόνη και θα δουλεύει και χωρίς ίντερνετ.</p>`:`<p>Στο μενού του browser (⋮) πάτα <b>Εγκατάσταση εφαρμογής</b> ή <b>Προσθήκη στην αρχική οθόνη</b>.</p>`}</div>`}
+function isStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
+let deferredPrompt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(view==='home')render()});
+addEventListener('appinstalled',()=>{deferredPrompt=null;if(view==='home')render()});
 
 function info(){return `<button class="b ghost backb" data-go="home">← Αρχική</button><h2>Τι ισχύει για τις εξετάσεις</h2>
 <p class="small">Έλεγχος 4/12/2026. Οι πληροφορίες προέρχονται από δημοσιεύματα και οδηγούς που παραπέμπουν στον νόμο. Το ΦΕΚ και η πρόσκληση του ΑΣΕΠ πρέπει να ελεγχθούν απευθείας πριν βασιστείς σε αυτά.</p>
@@ -389,6 +403,7 @@ app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{run.ans[run.i]=+b.dat
 app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{run.i=+b.dataset.j;render();scrollTo(0,0)});
 $('#next')&&($('#next').onclick=()=>{run.i++;render();scrollTo(0,0)});
 $('#prev')&&($('#prev').onclick=()=>{run.i--;render();scrollTo(0,0)});
+$('#install')&&($('#install').onclick=async()=>{const d=deferredPrompt;if(!d)return;d.prompt();try{await d.userChoice}catch(e){}deferredPrompt=null;render()});
 $('#quit')&&($('#quit').onclick=()=>{run=null;render()});
 $('#fin')&&($('#fin').onclick=()=>{finish();render();scrollTo(0,0)});
 app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sc,k=+b.dataset.k;const first=S['sc'+i]==null;S['sc'+i]=k;if(first)S.xp+=SC[i].o[k].s.reduce((a,c)=>a+c,0)*2;save();render();const e=document.getElementById('ev'+i);e&&e.scrollIntoView({block:'nearest',behavior:'smooth'})})}
@@ -396,4 +411,6 @@ let lastW=0;const ro=new ResizeObserver(()=>{const w=app.clientWidth;if(view==='
 render();
 }
 </script>
+
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body></html>
